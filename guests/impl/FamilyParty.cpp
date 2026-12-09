@@ -52,7 +52,7 @@ static const dr_value_t FP30_BRIDGE_SCENE = { 0x8078CF64, DR_VALUE_TYPE_S32 };
 
 static const dr_value_t FP30_MINIGAME_HAS_ENDED = { 0x80A67A20, DR_VALUE_TYPE_S32 };
 
-/* All the characters in the gmae. They actually have human names but these are easier to remember */
+/* All the characters in the game. They actually have human names but these are easier to remember */
 typedef enum
 {
   FP30_CHARACTER_BOY = 0x0,
@@ -68,22 +68,6 @@ typedef enum
   FP30_CHARACTER_DOG = 0xA,
   FP30_CHARACTER_CAT = 0xB
 } fp30_character;
-
-
-/**
- * This is where mini-games get defined for the dispatcher.
- * @param name The title of the mini-game, within 32 characters
- * @param type The type of mini-game, as defined in `dr_minigame_type`
- * @param minigame_id A unique identifier for the mini-game. Can technically be
- *   any value you want, as long as no mini-games share it.
- * @param scene_id Any value that might be otherwise helpful in your code for
- *   identifying or loading the mini-game later
- * @param quirks Any known emulation quirks to handle for this mini-game, as
- *   defined in `dr_emulation_quirk_t`.
- * @param flags Any further flags supported by the program, as defined in
- *   `dr_minigame_flags_t`.
- */
-
 
 static const dr_mp_minigame_t FP30_MINIGAMES[] =
   {
@@ -103,7 +87,7 @@ static const dr_mp_minigame_t FP30_MINIGAMES[] =
     { "The Barrel Throw", DR_MINIGAME_4P, 0x0D, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS },
     { "The Inner Clock", DR_MINIGAME_4P, 0x0E, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
     { "The Obstacle Race", DR_MINIGAME_4P, 0x0F, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// there's one section which is a bit of an issue
-    { "The Log Cut", DR_MINIGAME_4P, 0x10, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// pretty sure due to how motion controls work here you can just hold a b and zr and the game plays itself
+    // { "The Log Cut", DR_MINIGAME_4P, 0x10, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// pretty sure due to how motion controls work here you can just hold a b and zr and the game plays itself
     { "The Plate Spin", DR_MINIGAME_4P, 0x11, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// similar issue to log cut but you aso have to avoid barrels so it's better
     { "The Bow and Arrow", DR_MINIGAME_4P, 0x12, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// pointer minigame, shoud be fine
     { "The Hunt Attack", DR_MINIGAME_4P, 0x13, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above
@@ -111,13 +95,12 @@ static const dr_mp_minigame_t FP30_MINIGAMES[] =
     { "The UFO Invasion", DR_MINIGAME_4P, 0x15, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above
     { "The Manhole", DR_MINIGAME_4P, 0x16, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above, but you also have to shake
     { "The Light", DR_MINIGAME_4P, 0x17, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// see above, but you also have to shake
-    { "The Hole", DR_MINIGAME_4P, 0x18, 0, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS }, /// mostly fine but i think you can get stuck
+    { "The Hole", DR_MINIGAME_4P, 0x18, 1, DR_WII_CONTROL(DR_WII_CONTROL_SIDEWAYS_MOTION), DR_NO_FLAGS }, /// mostly fine but i think you can get stuck
     { "The Survival Rope", DR_MINIGAME_4P, 0x19, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// good
-    { "The Spark Ball", DR_MINIGAME_4P, 0x1A, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// pointer minigame, shoud be fine
-    { "The Handbell", DR_MINIGAME_4P, 0x1B, 0, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// should be fine, but a bit long
-    { "The Revolving Maze", DR_MINIGAME_4P, 0x1C, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// you have to rotate when pointing, not good
+    { "The Spark Ball", DR_MINIGAME_4P, 0x1A, 2, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// pointer minigame, shoud be fine
+    { "The Handbell", DR_MINIGAME_4P, 0x1B, 2, DR_WII_CONTROL(DR_WII_CONTROL_UPRIGHT), DR_NO_FLAGS }, /// should be fine, but a bit long
+    { "The Revolving Maze", DR_MINIGAME_4P, 0x1C, 1, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// you have to rotate when pointing, not good
     { "The Bird Friends", DR_MINIGAME_4P, 0x1D, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS }, /// the only minigame that doesn't use motion or pointer controls
-    { "Test", DR_MINIGAME_2V2, 0xFF, 0, DR_WII_CONTROL(DR_WII_CONTROL_POINTER), DR_NO_FLAGS },
 
     { nullptr, DR_MINIGAME_INVALID, 0xFF, 0, DR_NO_QUIRKS, DR_NO_FLAGS },
     };
@@ -172,10 +155,11 @@ void FamilyParty::writePortrait(unsigned slot, dr_character character)
 
 }
 
-void FamilyParty::onBeforeBoot(const DrGameData &data)
+void FamilyParty::onLoad(const DrGameData &data)
 {
   const dr_minigame_type type = m_minigame ? m_minigame->type : DR_MINIGAME_4P;
 
+  /* write player portraits */
   for (unsigned i = 0; i < 4; i++) {
     if (m_players[i].team_type == DR_TEAM_TYPE_1V3_SOLO && m_players[i].control_port < 4)
       m_soloSlot = static_cast<int>(m_players[i].control_port);
@@ -193,11 +177,6 @@ void FamilyParty::onBeforeBoot(const DrGameData &data)
       writePortrait(m_players[i].control_port, data.players[i].character);
     }
   }
-}
-
-void FamilyParty::doApplyGameData(const DrGameData &data)
-{
-  const dr_minigame_type type = m_minigame ? m_minigame->type : DR_MINIGAME_4P;
 
   m_retro->loadState(state());
   m_retro->writeValue(data.minigame->minigame_id, FP30_MINIGAME_TO_LOAD);
@@ -295,32 +274,32 @@ void FamilyParty::doApplyGameData(const DrGameData &data)
           m_retro->writeValue(i, FP30_IS_BOT[m_soloSlot]);
       }
     } else {
-        m_retro->writeValue(character, FP30_CHARACTER[slot]);
+        if ((m_minigame->scene_id == 1 && slot < 3) || (m_minigame->scene_id == 2 && slot < 2))
+          m_retro->writeValue(i, FP30_CHARACTER[slot]);
+        else
+          m_retro->writeValue(character, FP30_CHARACTER[slot]);
         if (data.players[i].control_type == DR_CONTROL_TYPE_CPU)
           m_retro->writeValue(0x04, FP30_IS_BOT[slot]);
     }
-
   }
 
+  m_controlsApplied = false;
   applyControlProfile(DR_WII_CONTROL_POINTER);
 
-  startMinigame();
+  start();
 }
 
 static const uint16_t MINIGAME_END = 0x03;
 
-void FamilyParty::run(void)
+void FamilyParty::onFrame(void)
 {
-  if (!m_controlsApplied)
+  if (!m_controlsApplied && m_retro->readValue(&started, FP30_MINIGAME_HAS_STARTED) == DR_OK && started == 0x01)
   {
-    if (m_retro->readValue(&started, FP30_MINIGAME_HAS_STARTED) == DR_OK && started == 0x01)
-    {
-      applyControlRemap(m_minigame->quirks, m_players);
-      for (unsigned i = 0; i < 4; i++) {
-        m_retro->writeValue(i, FP30_CHARACTER[i]);
-      }
-      m_controlsApplied = true;
+    applyControlRemap(m_minigame->quirks, m_players);
+    for (unsigned i = 0; i < 4; i++) {
+      m_retro->writeValue(i, FP30_CHARACTER[i]);
     }
+    m_controlsApplied = true;
   }
   if (m_minigame->type == DR_MINIGAME_1V3)
   {
@@ -350,13 +329,13 @@ void FamilyParty::run(void)
   /* Watch any relevant values here to determine if the mini-game has ended */
     int64_t endThing = 0;
 
-  /* When you've determined the mini-game has ended, call `finishMinigame` */
+  /* When you've determined the mini-game has ended, call `finish` */
     if (m_retro->readValue(&endThing, FP30_MINIGAME_HAS_ENDED) == DR_OK && endThing == MINIGAME_END) {
-      finishMinigame();
+      finish();
     }
 }
 
-dr_minigame_result_t FamilyParty::minigameResult(unsigned index)
+dr_minigame_result_t FamilyParty::result(unsigned index)
 {
   dr_minigame_result_t result = { 0, 0 };
   int64_t best = 0;
