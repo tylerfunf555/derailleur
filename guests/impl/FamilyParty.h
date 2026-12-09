@@ -30,7 +30,6 @@ private:
   void writePortrait(unsigned slot, dr_character character);
   bool m_controlsApplied = false;
   bool m_timeSet = false;
-  bool memCopied = false;
   int m_soloSlot = -1;
   int64_t bot = 0x04;
   int64_t started = 0x01;
